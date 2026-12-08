@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Avenyra\GraphQlLogger\Helper;
 
-use Avenyra\GraphQlLogger\Logger\Logger as GraphQlLogger;
 use Avenyra\GraphQlLogger\Api\LoggerInterface;
+use Avenyra\GraphQlLogger\Logger\Logger as GraphQlLogger;
 
 class Logger
 {
@@ -23,10 +23,10 @@ class Logger
     }
 
     /**
-     * @param $queryDetails
+     * @param array $queryDetails
      * @return void
      */
-    public function log($queryDetails): void
+    public function log(array $queryDetails): void
     {
         $formattedData = $this->formatQueryDetails($queryDetails);
         $this->logger->debug($formattedData);
@@ -42,6 +42,8 @@ class Logger
     {
         $lines = [];
         $lines[] = '';
+        $lines[] = sprintf('Trace ID : %s', $queryDetails[LoggerInterface::TRACE_ID] ?? 'N/A');
+        $lines[] = sprintf('Client IP : %s', $queryDetails[LoggerInterface::CLIENT_IP] ?? 'N/A');
         $lines[] = sprintf(
             'Top Level Operation Name : %s',
             $queryDetails[LoggerInterface::TOP_LEVEL_OPERATION_NAME] ?? 'N/A'
@@ -59,19 +61,30 @@ class Logger
             $queryDetails[LoggerInterface::HTTP_METHOD] ?? 'N/A'
         );
         $lines[] = sprintf(
+            'HTTP Status : %s',
+            $queryDetails[LoggerInterface::HTTP_STATUS] ?? 'N/A'
+        );
+        $lines[] = sprintf(
+            'Duration (ms) : %s',
+            $queryDetails[LoggerInterface::DURATION_MS] ?? 'N/A'
+        );
+        $lines[] = sprintf(
             'URL : %s',
             $queryDetails[LoggerInterface::REQUEST_URL] ?? 'N/A'
         );
-        $lines[] = 'Query :';
+        $lines[] = 'Request Headers :';
+        $lines[] = $queryDetails[LoggerInterface::REQUEST_HEADERS] ?? '{}';
+        $lines[] = 'Request Body :';
         $lines[] = $queryDetails[LoggerInterface::QUERY] ?? 'N/A';
         $lines[] = '';
-        $lines[] = 'Variables :';
-
-        if (!empty($queryDetails[LoggerInterface::VARIABLES])) {
-            $lines[] = $queryDetails[LoggerInterface::VARIABLES];
-        } else {
-            $lines[] = '{}';
-        }
+        $lines[] = 'Request Variables :';
+        $lines[] = !empty($queryDetails[LoggerInterface::VARIABLES])
+            ? $queryDetails[LoggerInterface::VARIABLES]
+            : '{}';
+        $lines[] = 'Response Headers :';
+        $lines[] = $queryDetails[LoggerInterface::RESPONSE_HEADERS] ?? '{}';
+        $lines[] = 'Response Body :';
+        $lines[] = $queryDetails[LoggerInterface::RESPONSE_BODY] ?? 'N/A';
 
         return implode(PHP_EOL, $lines);
     }

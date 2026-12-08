@@ -16,4 +16,12 @@ interface LoggerInterface extends GraphQlLoggerInterface
     public const REQUEST_URL = 'GraphQlRequestUrl';
     public const QUERY = 'GraphQlQuery';
     public const VARIABLES = 'GraphQlVariables';
+    public const TRACE_ID = 'GraphQlTraceId';
+    public const CLIENT_IP = 'GraphQlClientIp';
+    public const RAW_AUTH_TOKEN = 'GraphQlRawAuthToken';
+    public const HTTP_STATUS = 'GraphQlHttpStatus';
+    public const DURATION_MS = 'GraphQlDurationMs';
+    public const REQUEST_HEADERS = 'GraphQlRequestHeaders';
+    public const RESPONSE_HEADERS = 'GraphQlResponseHeaders';
+    public const RESPONSE_BODY = 'GraphQlResponseBody';
 }

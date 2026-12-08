@@ -1,3 +1,7 @@
+[![Latest Stable Version](https://poser.pugx.org/avenyra/module-graph-ql-logger/v)](https://packagist.org/packages/avenyra/module-graph-ql-logger)
+[![Total Downloads](https://poser.pugx.org/avenyra/module-graph-ql-logger/downloads)](https://packagist.org/packages/avenyra/module-graph-ql-logger)
+[![License](https://poser.pugx.org/avenyra/module-graph-ql-logger/license)](https://packagist.org/packages/avenyra/module-graph-ql-logger)
+
 # Avenyra GraphQl Logger
 
 Avenyra GraphQL Logger is a utility module for Magento 2 that logs incoming GraphQL requests. It is built for debugging headless storefronts, mobile apps, and third-party integrations without turning your logs into a liability.
@@ -22,10 +26,10 @@ Avenyra GraphQL Logger is a utility module for Magento 2 that logs incoming Grap
     - Hooks into Magento’s GraphQL logger pool
     - Writes to a dedicated log file under `var/log`
 
-## Requirements
+## System Requirements
 
-- PHP 8.1+
-- Magento 2.4.5+
+- **PHP**: 8.1+
+- **Magento**: 2.4.5+
 
 ## Installation
 
@@ -65,3 +69,7 @@ Found a bug or issue? Please <a href="https://github.com/Avenyra/magento2-GraphQ
 ## Author
 
 **Avenyra Solutions**
+
+## License
+
+This module is licensed under the [MIT License](https://opensource.org/licenses/MIT).

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Avenyra. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="av_graphql_logger_clean_logs" instance="Avenyra\GraphQlLogger\Cron\CleanLogs" method="execute">
+            <schedule>0 2 * * *</schedule>
+        </job>
+    </group>
+</config>

@@ -1,0 +1,31 @@
+{
+  "av_graphql_log": {
+    "column": {
+      "entity_id": true,
+      "trace_id": true,
+      "client_ip": true,
+      "top_level_operation_name": true,
+      "operation_names": true,
+      "store_code": true,
+      "http_method": true,
+      "http_status": true,
+      "duration_ms": true,
+      "request_url": true,
+      "request_headers": true,
+      "request_body": true,
+      "request_variables": true,
+      "response_headers": true,
+      "response_body": true,
+      "created_at": true
+    },
+    "index": {
+      "AV_GRAPHQL_LOG_CREATED_AT": true,
+      "AV_GRAPHQL_LOG_OPERATION": true,
+      "AV_GRAPHQL_LOG_STORE": true,
+      "AV_GRAPHQL_LOG_TRACE_ID": true
+    },
+    "constraint": {
+      "PRIMARY": true
+    }
+  }
+}

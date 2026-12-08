@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Avenyra. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework-message-queue:etc/consumer.xsd">
+    <consumer name="av_graphql_log_consumer"
+              queue="av_graphql_log_queue"
+              connection="db"
+              handler="Avenyra\GraphQlLogger\Model\Queue\Consumer::process"/>
+</config>

@@ -32,4 +32,20 @@
                 type="Avenyra\GraphQlLogger\Plugin\PrepareLoggerData"
                 sortOrder="10"/>
     </type>
+
+    <!-- Admin Grid DataProvider Collection -->
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="av_graphql_log_listing_data_source" xsi:type="string">Avenyra\GraphQlLogger\Model\ResourceModel\GraphQlLog\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="Avenyra\GraphQlLogger\Model\ResourceModel\GraphQlLog\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">av_graphql_log</argument>
+            <argument name="resourceModel" xsi:type="string">Avenyra\GraphQlLogger\Model\ResourceModel\GraphQlLog</argument>
+        </arguments>
+    </virtualType>
 </config>

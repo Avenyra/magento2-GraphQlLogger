@@ -1,33 +1,137 @@
 <?xml version="1.0"?>
 <!--
 /**
- * Copyright © Avenyra All rights reserved.
+ * Copyright © Avenyra. All rights reserved.
  * See COPYING.txt for license details.
  */
 -->
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
-        <section id="av_graphql_logger" translate="label" sortOrder="100" showInDefault="1" showInWebsite="0" showInStore="0">
+        <section id="av_graphql_logger" translate="label" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
             <label>GraphQl Logger</label>
             <tab>avenyra</tab>
             <resource>Avenyra_GraphQlLogger::config</resource>
-            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
-                <label>General Settings</label>
-                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
-                    <label>Enable</label>
-                    <comment>Enable or disable the graphql logger.</comment>
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>General Configuration</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable GraphQL Logger</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Enable or disable GraphQL request logging</comment>
                 </field>
-                <field id="cached_request_logger" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                <field id="cached_request_logger" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Enable Cached Request Logger</label>
-                    <comment>
-                        <![CDATA[Enable or disable the graphql logger for cached requests.
-                        <br><strong class="colorRed">Warning!</strong> This will impact the performance.]]>
-                    </comment>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Enable or disable GraphQL cached request logging</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="log_storage" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Log Storage</label>
+                    <source_model>Avenyra\GraphQlLogger\Model\Config\Source\LogStorage</source_model>
+                    <comment>Choose where GraphQL logs are stored</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="track_all_operations" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Track All Operations</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>If Yes, all GraphQL operations are logged. If No, only Operations to Watch are logged.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="operations_to_watch" translate="label comment" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Operations to Watch</label>
+                    <frontend_model>Avenyra\GraphQlLogger\Block\Adminhtml\Form\Field\OperationsToWatch</frontend_model>
+                    <backend_model>Magento\Config\Model\Config\Backend\Serialized\ArraySerialized</backend_model>
+                    <comment>Only operations listed here will be logged in both database and file system.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                        <field id="track_all_operations">0</field>
+                    </depends>
+                </field>
+                <field id="async_enabled" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable Async Queue Logging</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Publish database logs to message queue (av.graphql.log.save) to avoid blocking GraphQL responses.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                        <field id="log_storage" separator=",">database,both</field>
+                    </depends>
+                </field>
+                <field id="max_payload_bytes" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Max Payload Size (Bytes)</label>
+                    <validate>validate-digits</validate>
+                    <comment>Maximum size in bytes for request/response bodies before truncation (default: 65536).</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sampling_rate" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sampling Rate (%)</label>
+                    <validate>validate-digits validate-number-range number-range-1-100</validate>
+                    <comment>Percentage of successful requests to log (1-100). Default: 100.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="always_log_errors" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Always Log Errors</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Bypass sampling and always log requests with HTTP >= 400 or GraphQL errors.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="log_retention_days" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Database Log Retention (Days)</label>
+                    <validate>validate-digits</validate>
+                    <comment>Automatically delete database logs older than this many days (0 to disable).</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                        <field id="log_storage" separator=",">database,both</field>
+                    </depends>
+                </field>
+                <field id="ip_filtering_enabled" translate="label comment" type="select" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable IP-Based Logging</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>If Yes, only requests from the configured Allowed IP Addresses will be logged.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="allowed_ips" translate="label comment" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allowed IP Addresses</label>
+                    <frontend_model>Avenyra\GraphQlLogger\Block\Adminhtml\Form\Field\AllowedIps</frontend_model>
+                    <backend_model>Magento\Config\Model\Config\Backend\Serialized\ArraySerialized</backend_model>
+                    <comment>Only GraphQL requests from these IP addresses will be logged.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                        <field id="ip_filtering_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="auth_filtering_enabled" translate="label comment" type="select" sortOrder="130" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Authorization Token Filtering</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>If Yes, only requests with a matching Authorization Bearer token will be logged.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="allowed_auth_tokens" translate="label comment" sortOrder="140" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allowed Authorization Tokens</label>
+                    <frontend_model>Avenyra\GraphQlLogger\Block\Adminhtml\Form\Field\AllowedAuthTokens</frontend_model>
+                    <backend_model>Magento\Config\Model\Config\Backend\Serialized\ArraySerialized</backend_model>
+                    <comment>Enter Bearer tokens (without "Bearer " prefix). Tokens are never stored in logs.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                        <field id="auth_filtering_enabled">1</field>
+                    </depends>
                 </field>
             </group>
         </section>
     </system>
 </config>
-

@@ -1,0 +1,151 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Avenyra. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">av_graphql_log_listing.av_graphql_log_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="clear" class="Avenyra\GraphQlLogger\Block\Adminhtml\Log\ClearButton"/>
+        </buttons>
+        <spinner>av_graphql_log_columns</spinner>
+        <deps>
+            <dep>av_graphql_log_listing.av_graphql_log_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="av_graphql_log_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">entity_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>Avenyra_GraphQlLogger::logs</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider" name="av_graphql_log_listing_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>entity_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <massaction name="listing_massaction">
+            <action name="delete">
+                <settings>
+                    <confirm>
+                        <message translate="true">Are you sure you want to delete selected logs?</message>
+                        <title translate="true">Delete logs</title>
+                    </confirm>
+                    <url path="*/*/massDelete"/>
+                    <type>delete</type>
+                    <label translate="true">Delete</label>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="av_graphql_log_columns">
+        <selectionsColumn name="ids">
+            <settings>
+                <indexField>entity_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <column name="entity_id">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+        <column name="trace_id">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Trace ID</label>
+            </settings>
+        </column>
+        <column name="client_ip">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Client IP</label>
+            </settings>
+        </column>
+        <column name="top_level_operation_name">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Operation</label>
+            </settings>
+        </column>
+        <column name="store_code">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Store</label>
+            </settings>
+        </column>
+        <column name="http_method">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Method</label>
+            </settings>
+        </column>
+        <column name="http_status" class="Avenyra\GraphQlLogger\Ui\Component\Listing\Column\HttpStatus">
+            <settings>
+                <filter>textRange</filter>
+                <bodyTmpl>ui/grid/cells/html</bodyTmpl>
+                <label translate="true">Status</label>
+            </settings>
+        </column>
+        <column name="duration_ms">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">Duration (ms)</label>
+            </settings>
+        </column>
+        <column name="request_url">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">URL</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="request_body">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Request Body</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="response_body">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Response Body</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Created At</label>
+            </settings>
+        </column>
+        <actionsColumn name="actions" class="Avenyra\GraphQlLogger\Ui\Component\Listing\Column\ViewAction" component="Avenyra_GraphQlLogger/js/grid/columns/view-log">
+            <settings>
+                <indexField>entity_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

@@ -9,23 +9,23 @@ declare(strict_types=1);
 
 namespace Avenyra\GraphQlLogger\Plugin;
 
+use Avenyra\GraphQlLogger\Api\LoggerInterface;
+use Avenyra\GraphQlLogger\Model\Query\Logger\GraphQlLogger;
 use GraphQL\Error\SyntaxError;
 use Magento\Framework\App\FrontControllerInterface;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\App\RequestInterface;
+use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\Framework\GraphQl\Exception\GraphQlInputException;
+use Magento\Framework\GraphQl\Query\Fields as QueryFields;
 use Magento\Framework\GraphQl\Query\QueryParser;
 use Magento\Framework\GraphQl\Schema\SchemaGeneratorInterface;
 use Magento\Framework\Serialize\SerializerInterface;
 use Magento\GraphQl\Helper\Query\Logger\LogData;
-use Avenyra\GraphQlLogger\Model\Query\Logger\GraphQlLogger;
-use Magento\Framework\GraphQl\Query\Fields as QueryFields;
 
 class LogCachedGraphQlRequests
 {
-    protected $httpResponse;
-
     /**
      * @var QueryParser
      */
@@ -51,33 +51,42 @@ class LogCachedGraphQlRequests
     }
 
     /**
-     * Plugin to log cached GraphQL requests
+     * Plugin to log cached GraphQL requests with response data
      *
-     * @param FrontControllerInterface $_
+     * @param FrontControllerInterface $subject
+     * @param \Closure $proceed
      * @param RequestInterface $request
-     * @return array
+     * @return mixed
      * @throws GraphQlInputException
      * @throws SyntaxError
      */
-    public function beforeDispatch(FrontControllerInterface $_, RequestInterface $request): array
-    {
-        $data = $this->getDataFromRequest($request);
-        $query = $data['query'] ?? '';
-        $schema = null;
+    public function aroundDispatch(
+        FrontControllerInterface $subject,
+        \Closure $proceed,
+        RequestInterface $request
+    ): mixed {
+        $startTime = hrtime(true);
+        $response = $proceed($request);
 
         if ($request->isGet()) {
-            $parsedQuery = $this->queryParser->parse($query);
-            $data['parsedQuery'] = $parsedQuery;
+            $data = $this->getDataFromRequest($request);
+            $query = $data['query'] ?? '';
 
-            $this->queryFields->setQuery($parsedQuery, $data['variables'] ?? null);
-            $schema = $this->schemaGenerator->generate();
+            if (!str_contains($query, 'IntrospectionQuery')) {
+                $parsedQuery = $this->queryParser->parse($query);
+                $data['parsedQuery'] = $parsedQuery;
 
-            if (!isset($data['query']) || !str_contains($data['query'], 'IntrospectionQuery')) {
-                $queryInformation = $this->logDataHelper->getLogData($request, $data, $schema, $this->httpResponse);
+                $this->queryFields->setQuery($parsedQuery, $data['variables'] ?? null);
+                $schema = $this->schemaGenerator->generate();
+
+                $httpResponse = $response instanceof HttpResponse ? $response : null;
+                $queryInformation = $this->logDataHelper->getLogData($request, $data, $schema, $httpResponse);
+                $queryInformation[LoggerInterface::DURATION_MS] = (int)round((hrtime(true) - $startTime) / 1_000_000);
                 $this->graphQlLogger->logCachedQuery($queryInformation);
             }
         }
-        return [$request];
+
+        return $response;
     }
 
     /**
